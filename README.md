@@ -1,15 +1,11 @@
 # At-Risk Student Prediction (COSC 329 — Learning Analytics)
 
-Predicts whether an Open University student is **at risk** (final result
-`Fail` or `Withdrawn`) using engagement (VLE activity), interaction
-(activity types), and assessment data, with no look-ahead: all features are
-computed only from data available up to the due date of the first non-Exam
-assessment in each course presentation.
+This project predicts whether an Open University student is at risk of failing or withdrawing. It uses their course activity and assessment data available up to the due date of the first non-exam assessment. Information from after that date is not used in the prediction.
 
 ## Contents
 
 ```
-dataset/              locally downloaded OULAD CSVs (not tracked)
+dataset/              locally downloaded OULAD CSVs
 src/                  pipeline code
   config.py           paths, seeds, cutoff rule
   data.py             loading + joins of the OULAD tables
@@ -21,12 +17,24 @@ src/                  pipeline code
   run.py              entry point: .venv/bin/python -m src.run
 results/              metrics CSVs + plots (generated)
 results_demo/         demo metrics (generated)
+report/               project report in Word and PDF formats
 demo.sh               shortened experiment run
 ```
 
+## Project status
+
+The project is complete. It builds features from the data, tests five models over 25 trials, and saves the results and plots. All four automated tests pass. The [project report](report/project_report.pdf) explains the results and tests in more detail.
+
+### Known limitations
+
+- The original project description mentions a midterm cutoff. This project instead uses the first non-exam assessment due date. This gives educators more time to help, but it also gives the models less information to work with.
+- The data is split by enrollment, so the same student may appear in both the training and test data. The models have not been tested on a separate future course presentation.
+- Missing IMD values are filled using the median from the whole dataset before the data is split. This could make the results look slightly better than they are on new data.
+- The results only include students who have the records needed to combine the data. They may not represent all students.
+
 ## Running
 
-Download the [Open University Learning Analytics Dataset (OULAD)](https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset) and extract its CSV files directly into `dataset/` in the project root. The dataset is excluded from Git because `studentVle.csv` is approximately 433 MiB, exceeding GitHub's 100 MiB limit for regular Git files.
+Download the [Open University Learning Analytics Dataset (OULAD)](https://archive.ics.uci.edu/dataset/349/open+university+learning+analytics+dataset) and put its CSV files directly in a `dataset/` folder in the project root. The dataset is not included in the repository because `studentVle.csv` is about 433 MiB, which is over GitHub's 100 MiB limit for regular Git files.
 
 ```bash
 python3 -m venv .venv
@@ -35,8 +43,7 @@ python3 -m venv .venv
 .venv/bin/python -m src.plot_results
 ```
 
-Results land in `results/` (`summary_metrics.csv`, `per_trial_metrics.csv`)
-and `results/plots/`.
+The results are saved in `results/` as `summary_metrics.csv` and `per_trial_metrics.csv`. The plots are saved in `results/plots/`.
 
 ## Tests
 
@@ -47,21 +54,4 @@ After installing the project dependencies, install pytest and run the tests from
 .venv/bin/python -m pytest -q
 ```
 
-The tests use small synthetic data; the OULAD download is not required. They check risk labels, cutoff handling, metric calculations, and training-fold resampling with a small experiment. All tests must pass.
-
-## Method summary
-
-- **Target**: at-risk = `Fail` + `Withdrawn` (raw data: 17,208 / 32,593 enrollments,
-  52.8%; final dataset after join: 10,220 / 25,471, 40.1%).
-- **Cutoff**: due day of the first non-Exam assessment per presentation (days 12–61).
-  Exams are excluded entirely (no due date; would leak the outcome).
-- **Features** (45): VLE engagement (total clicks, active days, max daily clicks,
-  recent-7-day clicks, recency, fraction of days active), interaction (number of
-  activity types, forum/quiz/resource/oucontent clicks and forum fraction),
-  assessment (n submitted by cutoff, mean/weighted score, first-assessment score,
-  submission flag, lateness), and static attributes (age/IMD bands, gender,
-  disability, region, education, prior attempts, studied credits).
-- **Evaluation**: 10-fold CV × 25 independent random-shuffle trials (seeds 42–66).
-  SMOTE is applied to the **training fold only**; the StandardScaler is fit on the
-  training fold. Reported numbers are the mean ± std of the per-trial means.
-
+The tests use small datasets created for testing, so you don't need to download OULAD to run them. They check the risk labels, cutoff, metrics, and training process. All four tests should pass.
