@@ -31,10 +31,10 @@ def run_experiment(X, y, feature_names=None, verbose=True):
                 X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
                 y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
 
-                X_train, y_train = _smote(X_train, y_train, seed)
                 scaler = StandardScaler()
                 X_train = scaler.fit_transform(X_train)
                 X_test = scaler.transform(X_test)
+                X_train, y_train = _smote(X_train, y_train, seed)
 
                 model = make_model(model_name, seed)
                 model.fit(X_train, y_train)

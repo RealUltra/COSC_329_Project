@@ -38,6 +38,17 @@ python3 -m venv .venv
 Results land in `results/` (`summary_metrics.csv`, `per_trial_metrics.csv`)
 and `results/plots/`.
 
+## Tests
+
+After installing the project dependencies, install pytest and run the tests from the project root:
+
+```bash
+.venv/bin/pip install pytest
+.venv/bin/python -m pytest -q
+```
+
+The tests use small synthetic data; the OULAD download is not required. They check risk labels, cutoff handling, metric calculations, and training-fold resampling with a small experiment. All tests must pass.
+
 ## Method summary
 
 - **Target**: at-risk = `Fail` + `Withdrawn` (raw data: 17,208 / 32,593 enrollments,

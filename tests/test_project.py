@@ -49,7 +49,9 @@ def test_experiment_resamples_training_data_only(monkeypatch):
     original_smote = pipeline._smote
 
     def record_smote(X, y, seed):
-        seen.append(set(X.index))
+        seen.append(set(y.index))
+        assert np.mean(X, axis=0) == pytest.approx([0], abs=1e-10)
+        assert np.std(X, axis=0) == pytest.approx([1])
         return original_smote(X, y, seed)
 
     monkeypatch.setattr(pipeline, "_smote", record_smote)
